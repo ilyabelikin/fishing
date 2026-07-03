@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Xcode — per-user state, not shared
+xcuserdata/
+*.xcuserstate
+
+# Xcode build output
+build/
+DerivedData/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Secrets — App Store Connect API keys must never be committed
+*.p8
+AuthKey_*.p8

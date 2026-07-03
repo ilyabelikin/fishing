@@ -1,0 +1,70 @@
+{
+  "configs": {
+    "Debug": "debug",
+    "Release": "release"
+  },
+  "name": "Fishing",
+  "options": {
+    "deploymentTarget": {
+      "iOS": "26.0",
+      "macOS": "26.0"
+    },
+    "groupSortPosition": "bottom",
+    "transitivelyLinkDependencies": false
+  },
+  "settings": {
+    "CODE_SIGN_IDENTITY": "-"
+  },
+  "targets": {
+    "fishing": {
+      "info": {
+        "path": "App/Info.plist",
+        "properties": {
+          "CFBundleDisplayName": "Fishing",
+          "CFBundleShortVersionString": "1.2",
+          "CFBundleVersion": "3",
+          "ITSAppUsesNonExemptEncryption": false,
+          "LSApplicationCategoryType": "public.app-category.lifestyle",
+          "NSMicrophoneUsageDescription": "Fishing listens to ambient sound to build a private, on-device awareness journal. Audio is classified and transcribed entirely on your device; only the resulting text transcript is sent to Anthropic's Claude API for analysis, and only after you stop a session.",
+          "NSSpeechRecognitionUsageDescription": "Speech recognition transcribes conversation on-device so Fishing can surface insights after a session.",
+          "UIBackgroundModes": ["audio"],
+          "UILaunchScreen": {},
+          "UISupportedInterfaceOrientations": [
+            "UIInterfaceOrientationPortrait"
+          ]
+        }
+      },
+      "entitlements": {
+        "path": "App/App.entitlements",
+        "properties": {
+          "com.apple.security.app-sandbox": true,
+          "com.apple.security.device.audio-input": true,
+          "com.apple.security.network.client": true
+        }
+      },
+      "supportedDestinations": [
+        "iOS",
+        "macOS"
+      ],
+      "settings": {
+        "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
+        "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "CURRENT_PROJECT_VERSION": "3",
+        "DEVELOPMENT_TEAM": "8W845432Z8",
+        "INSTALL_PATH": "/Applications",
+        "MARKETING_VERSION": "1.2",
+        "PRODUCT_BUNDLE_IDENTIFIER": "app.fishingforinsights",
+        "PRODUCT_NAME": "Fishing",
+        "SKIP_INSTALL": "NO",
+        "SWIFT_VERSION": "5.0",
+        "TARGETED_DEVICE_FAMILY": "1"
+      },
+      "sources": [
+        {
+          "path": "App"
+        }
+      ],
+      "type": "application"
+    }
+  }
+}

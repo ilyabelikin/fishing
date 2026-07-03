@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>teamID</key>
+	<string>8W845432Z8</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
+	<!-- "upload" makes the export step send the build straight to App Store
+	     Connect / TestFlight using the same API key. Change to "export" if you'd
+	     rather produce a local .ipa and upload it yourself via Transporter. -->
+	<key>destination</key>
+	<string>upload</string>
+	<key>uploadSymbols</key>
+	<true/>
+</dict>
+</plist>

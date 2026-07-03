@@ -1,0 +1,41 @@
+{
+  "fill" : {
+    "automatic-gradient" : "display-p3:0.74573,0.84894,0.96783,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "blend-mode" : "hard-light",
+          "fill" : {
+            "automatic-gradient" : "display-p3:0.31816,0.22353,0.96783,1.00000"
+          },
+          "glass" : true,
+          "image-name" : "noun-fish-8188323.svg",
+          "name" : "noun-fish-8188323",
+          "position" : {
+            "scale" : 0.7,
+            "translation-in-points" : [
+              -9.4296875,
+              0
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.6
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.2
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
+}
