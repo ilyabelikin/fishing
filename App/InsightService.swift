@@ -156,6 +156,10 @@ enum InsightService {
       return []
     }
 
+    if EngineStore.selectedEngine() == .onDevice {
+      return try await OnDeviceEngine.analyze(transcript: trimmed, ambientEvents: ambientEvents)
+    }
+
     let eventSummary = ambientEvents.isEmpty
       ? "none noted"
       : ambientEvents.joined(separator: ", ")
@@ -180,6 +184,10 @@ enum InsightService {
       .joined(separator: "\n")
     guard !fragments.isEmpty else { return [] }
 
+    if EngineStore.selectedEngine() == .onDevice {
+      return try await OnDeviceEngine.synthesize(insights: insights, ambientEvents: ambientEvents)
+    }
+
     let eventSummary = ambientEvents.isEmpty
       ? "none noted"
       : ambientEvents.joined(separator: ", ")
@@ -195,20 +203,40 @@ enum InsightService {
     return try patterns(from: data)
   }
 
-  /// Shared request path: POSTs one structured-output message to Claude and
-  /// returns the raw response data for the caller to decode.
-  private static func complete(system: String, prompt: String, schema: [String: Any]) async throws -> Data {
+  /// A lightweight connectivity/credential check for the stored Claude key —
+  /// used by Settings' "Test key" button. Throws with a readable message on
+  /// any failure.
+  static func testAPIKey() async throws {
+    _ = try await complete(
+      system: "You are a connectivity check.",
+      prompt: "Reply with OK.",
+      schema: nil,
+      maxTokens: 4
+    )
+  }
+
+  /// Shared request path: POSTs one message to Claude and returns the raw
+  /// response data for the caller to decode. Pass a `schema` to constrain the
+  /// output to JSON matching it, or `nil` for a plain reply.
+  private static func complete(
+    system: String,
+    prompt: String,
+    schema: [String: Any]?,
+    maxTokens: Int = 1_024
+  ) async throws -> Data {
     guard let apiKey = Keychain.readAPIKey(), !apiKey.isEmpty else {
       throw InsightServiceError(message: "Add your Claude API key in Settings to see insights.")
     }
 
-    let body: [String: Any] = [
+    var body: [String: Any] = [
       "model": model,
-      "max_tokens": 1_024,
+      "max_tokens": maxTokens,
       "system": system,
       "messages": [["role": "user", "content": prompt]],
-      "output_config": ["format": ["type": "json_schema", "schema": schema]],
     ]
+    if let schema {
+      body["output_config"] = ["format": ["type": "json_schema", "schema": schema]]
+    }
 
     var request = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)
     request.httpMethod = "POST"

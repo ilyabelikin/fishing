@@ -6,6 +6,7 @@ struct ContentView: View {
   @State private var pulse = false
   @State private var hoveringDot = false
   @State private var dotPressed = false
+  @State private var engine = EngineSettings()
 
   private var isListening: Bool { session.phase == .listening }
   private var isAnalyzing: Bool { session.phase == .analyzing }
@@ -40,9 +41,10 @@ struct ContentView: View {
           )
         )
 
-        VStack(spacing: 16) {
+        VStack(spacing: 12) {
           bigButton
           statusLine
+          engineSelector
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 24)
@@ -59,8 +61,34 @@ struct ContentView: View {
       }
     }
     .sheet(isPresented: $showingSettings) {
-      SettingsView()
+      SettingsView(settings: engine)
     }
+  }
+
+  /// A small gray control at the bottom showing which engine is generating
+  /// insights — tap to switch between on-device and Claude without opening
+  /// Settings.
+  private var engineSelector: some View {
+    Menu {
+      Picker("Engine", selection: $engine.engine) {
+        ForEach(LLMEngine.allCases) { option in
+          Label(option.displayName, systemImage: option.symbolName).tag(option)
+        }
+      }
+      Divider()
+      Button("Engine settings…") { showingSettings = true }
+    } label: {
+      HStack(spacing: 4) {
+        Image(systemName: engine.engine.symbolName)
+        Text(engine.engine.shortLabel)
+        Image(systemName: "chevron.up.chevron.down")
+          .font(.system(size: 8, weight: .semibold))
+      }
+      .font(.caption)
+      .foregroundStyle(.tertiary)
+    }
+    .menuStyle(.borderlessButton)
+    .fixedSize()
   }
 
   /// Shows the live "what's happening" readings accumulated during the

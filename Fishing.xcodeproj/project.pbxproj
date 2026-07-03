@@ -9,7 +9,9 @@
 /* Begin PBXBuildFile section */
 		05E96D5D802E11BC1E8405A3 /* PillModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47B78B406F4AC755AD6C42BA /* PillModels.swift */; };
 		1E333F68C3CECE66EAA5CF3B /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C1E4D41EA70C2A133C208F /* ContentView.swift */; };
+		201122DC8DAD20D416A2675B /* OnDeviceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B722EB84B15076EDF8104FDD /* OnDeviceEngine.swift */; };
 		3E058D55126CFB5116F50C9C /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 5A6A215ACD7D9FF4815FC4D1 /* AppIcon.icon */; };
+		4477EA5819892D46E30B16B3 /* EngineStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49D4A2C6F09E769AB390AB38 /* EngineStore.swift */; };
 		6EDEFDBCCCE2AE50D490D747 /* FishingApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FC0C6E55021D06649A988DA /* FishingApp.swift */; };
 		80F51AA8E0D68CCEC12ED8D2 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9A5D440E332E686762D3F4B /* SettingsView.swift */; };
 		8348B87922D0C100463E1CB2 /* ListeningSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F575050EA8256C4A8DE03A /* ListeningSession.swift */; };
@@ -26,6 +28,7 @@
 		0E853C72FA1C9975D174F6FA /* SpeechCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechCapture.swift; sourceTree = "<group>"; };
 		20F87E15FC41C8D7A1CBFFA0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		47B78B406F4AC755AD6C42BA /* PillModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillModels.swift; sourceTree = "<group>"; };
+		49D4A2C6F09E769AB390AB38 /* EngineStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineStore.swift; sourceTree = "<group>"; };
 		5A6A215ACD7D9FF4815FC4D1 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		60F575050EA8256C4A8DE03A /* ListeningSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningSession.swift; sourceTree = "<group>"; };
 		6CED67650458D2CF2827C84A /* fishing.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = fishing.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -33,6 +36,7 @@
 		87B8E778A290DACA7403F9C0 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		906E53BA8EAF4A0D2FD317A5 /* SoundEventClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundEventClassifier.swift; sourceTree = "<group>"; };
 		A6C56A29F62E2E1968951A1F /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		B722EB84B15076EDF8104FDD /* OnDeviceEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceEngine.swift; sourceTree = "<group>"; };
 		D7C1E4D41EA70C2A133C208F /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		F9A5D440E332E686762D3F4B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -46,10 +50,12 @@
 				0BAAFCEF5E68F3FBD2BB3DB2 /* Assets.xcassets */,
 				D7C1E4D41EA70C2A133C208F /* ContentView.swift */,
 				A6C56A29F62E2E1968951A1F /* DesignSystem.swift */,
+				49D4A2C6F09E769AB390AB38 /* EngineStore.swift */,
 				6FC0C6E55021D06649A988DA /* FishingApp.swift */,
 				20F87E15FC41C8D7A1CBFFA0 /* Info.plist */,
 				02498DA0984AC162E7DFDAA0 /* InsightService.swift */,
 				60F575050EA8256C4A8DE03A /* ListeningSession.swift */,
+				B722EB84B15076EDF8104FDD /* OnDeviceEngine.swift */,
 				47B78B406F4AC755AD6C42BA /* PillModels.swift */,
 				F9A5D440E332E686762D3F4B /* SettingsView.swift */,
 				906E53BA8EAF4A0D2FD317A5 /* SoundEventClassifier.swift */,
@@ -147,9 +153,11 @@
 			files = (
 				1E333F68C3CECE66EAA5CF3B /* ContentView.swift in Sources */,
 				B08877112A983068511EE483 /* DesignSystem.swift in Sources */,
+				4477EA5819892D46E30B16B3 /* EngineStore.swift in Sources */,
 				6EDEFDBCCCE2AE50D490D747 /* FishingApp.swift in Sources */,
 				E91AF177DF5F9179F81A9C74 /* InsightService.swift in Sources */,
 				8348B87922D0C100463E1CB2 /* ListeningSession.swift in Sources */,
+				201122DC8DAD20D416A2675B /* OnDeviceEngine.swift in Sources */,
 				05E96D5D802E11BC1E8405A3 /* PillModels.swift in Sources */,
 				80F51AA8E0D68CCEC12ED8D2 /* SettingsView.swift in Sources */,
 				A541603F2E6E83105E38AD37 /* SoundEventClassifier.swift in Sources */,
@@ -232,7 +240,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = 8W845432Z8;
 				INFOPLIST_FILE = App/Info.plist;
 				INSTALL_PATH = /Applications;
@@ -319,7 +327,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = 8W845432Z8;
 				INFOPLIST_FILE = App/Info.plist;
 				INSTALL_PATH = /Applications;
