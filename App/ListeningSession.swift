@@ -68,6 +68,20 @@ final class ListeningSession {
   /// The periodic loop that fires batches while listening.
   private var batchPoller: Task<Void, Never>?
 
+  /// Persisted history of saved recordings, shown as summary pills at the top.
+  private let store = SessionStore()
+  var savedSessions: [SavedSession] { store.sessions }
+
+  /// The title produced by the synthesis pass, held until the session is saved.
+  private var pendingTitle: String?
+
+  /// A saved recording the user opened for a read-only detail view (title,
+  /// captured pills, Close/Delete). Nil during normal live use.
+  private(set) var viewingSession: SavedSession?
+
+  /// Whether the just-finished session has anything worth saving.
+  var hasSessionData: Bool { !feed.isEmpty }
+
   func toggle() {
     switch phase {
     case .idle, .showingInsights:
@@ -81,6 +95,12 @@ final class ListeningSession {
 
   private func start() async {
     errorMessage = nil
+
+    // Starting a new recording over unsaved results banks them first — the
+    // finished session collapses into a saved history pill rather than vanishing.
+    if phase == .showingInsights, hasSessionData {
+      save()
+    }
 
     guard await ensurePermissions() else {
       return
@@ -153,19 +173,88 @@ final class ListeningSession {
     }
     batchTasks = []
 
-    // Wider-pattern pass over everything the batches surfaced.
-    if currentInsights.count >= 3 {
+    // Wider-pattern + title pass over everything the batches surfaced. Runs
+    // whenever there's at least one insight so even a short session gets a name.
+    var title: String?
+    if !currentInsights.isEmpty {
       let events = recentAmbientLabels
       let snapshot = currentInsights
       do {
-        let patterns = try await InsightService.synthesize(insights: snapshot, ambientEvents: events)
-        appendInsights(patterns)
+        let synth = try await InsightService.synthesize(insights: snapshot, ambientEvents: events)
+        appendInsights(synth.patterns)
+        title = synth.title
       } catch {
         sessionLogger.error("Synthesis failed: \(error.localizedDescription, privacy: .public)")
       }
     }
+    pendingTitle = title ?? fallbackTitle()
 
     phase = .showingInsights
+  }
+
+  /// Banks the finished session as a saved history pill and clears the tray.
+  func save() {
+    guard hasSessionData else {
+      discard()
+      return
+    }
+    let title = pendingTitle ?? fallbackTitle()
+    let entries: [SavedEntry] = feed.map { entry in
+      switch entry {
+      case .ambient(let pill): return .ambient(label: pill.label, symbol: pill.symbolName)
+      case .insight(let pill): return .insight(kind: pill.kind.rawValue, text: pill.text)
+      }
+    }
+    store.add(SavedSession(title: title, date: Date(), entries: entries))
+    pendingTitle = nil
+    withAnimation(.smooth(duration: 0.4)) {
+      feed.removeAll()
+    }
+    dispatchedCount = 0
+    phase = .idle
+  }
+
+  /// Opens a saved recording for read-only viewing. Ignored mid-recording so a
+  /// live session isn't hidden behind the detail view.
+  func openSaved(_ session: SavedSession) {
+    guard phase == .idle || phase == .showingInsights else { return }
+    viewingSession = session
+  }
+
+  func closeSaved() {
+    viewingSession = nil
+  }
+
+  /// Throws the finished session away without saving.
+  func discard() {
+    pendingTitle = nil
+    withAnimation(.smooth(duration: 0.35)) {
+      feed.removeAll()
+    }
+    dispatchedCount = 0
+    phase = .idle
+  }
+
+  func deleteSaved(_ id: UUID) {
+    if viewingSession?.id == id {
+      viewingSession = nil
+    }
+    store.delete(id)
+  }
+
+  /// A title for sessions the synthesis pass couldn't name (too few insights,
+  /// engine error, or speech-free ambient-only sessions).
+  private func fallbackTitle() -> String {
+    if let observation = currentInsights.first(where: { $0.kind == .observation })?.text {
+      return observation
+    }
+    if let any = currentInsights.first?.text {
+      return any
+    }
+    if let sound = recentAmbientLabels.last {
+      return "\(sound) session"
+    }
+    return "Session"
   }
 
   /// Runs while listening: every `batchInterval`, fire an insight batch if

@@ -22,7 +22,7 @@
         "properties": {
           "CFBundleDisplayName": "Fishing",
           "CFBundleShortVersionString": "1.2",
-          "CFBundleVersion": "4",
+          "CFBundleVersion": "5",
           "ITSAppUsesNonExemptEncryption": false,
           "LSApplicationCategoryType": "public.app-category.lifestyle",
           "NSMicrophoneUsageDescription": "Fishing listens to ambient sound to build a private, on-device awareness journal. Audio is classified and transcribed entirely on your device; only the resulting text transcript is sent to Anthropic's Claude API for analysis, and only after you stop a session.",
@@ -49,7 +49,7 @@
       "settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
-        "CURRENT_PROJECT_VERSION": "4",
+        "CURRENT_PROJECT_VERSION": "5",
         "DEVELOPMENT_TEAM": "8W845432Z8",
         "INSTALL_PATH": "/Applications",
         "MARKETING_VERSION": "1.2",

@@ -66,6 +66,67 @@ struct GlassPill: View {
   }
 }
 
+/// A saved recording in the history: a wider, neutral, slightly larger pill
+/// showing the date and the session's summary title. Sits above the live tray.
+struct SavedSessionPill: View {
+  let session: SavedSession
+  /// Tap opens the recording's detail. Omit (default no-op) when the pill is
+  /// itself the header of an already-open detail view.
+  var onOpen: () -> Void = {}
+  var onDelete: () -> Void = {}
+  /// Hides the chevron affordance when the pill is used as a static header.
+  var showsChevron = true
+
+  @State private var hovering = false
+
+  var body: some View {
+    Button(action: onOpen) {
+      HStack(spacing: 10) {
+        Image(systemName: "bookmark.fill")
+          .font(.system(.callout, design: .rounded).weight(.semibold))
+          .foregroundStyle(.secondary)
+
+        Text(session.displayDate)
+          .font(.system(.subheadline, design: .rounded).weight(.medium))
+          .foregroundStyle(.secondary)
+          .layoutPriority(1)
+
+        Text(session.title)
+          .font(.system(.body, design: .rounded).weight(.semibold))
+          .foregroundStyle(.primary)
+          .lineLimit(2)
+
+        Spacer(minLength: 0)
+
+        if showsChevron {
+          Image(systemName: "chevron.right")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.tertiary)
+        }
+      }
+      .padding(.horizontal, 16)
+      .padding(.vertical, 12)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .glassEffect(
+        .regular.tint(.gray.opacity(0.16)),
+        in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+      )
+      .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+      .scaleEffect(hovering ? 1.01 : 1)
+      .animation(.smooth(duration: 0.16), value: hovering)
+    }
+    .buttonStyle(PillButtonStyle())
+    .onHover { hovering = $0 }
+    .contextMenu {
+      Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
+    }
+    .transition(.asymmetric(
+      insertion: .scale(scale: 0.85).combined(with: .opacity),
+      removal: .opacity
+    ))
+  }
+}
+
 /// A pill's press feedback: a springy squash while held, released on tap.
 /// Kept scroll-safe by riding on Button rather than a raw drag gesture.
 private struct PillButtonStyle: ButtonStyle {

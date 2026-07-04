@@ -16,40 +16,76 @@ struct ContentView: View {
       AmbientGlow(isActive: isListening)
         .ignoresSafeArea()
 
-      VStack(spacing: 16) {
-        // Cards scroll in their own region up top so a long session can't push
-        // the dot off-screen; the control stays pinned at the bottom.
-        ScrollView {
-          cardsArea
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, 24)
-            .padding(.top, 24)
-            .padding(.bottom, 8)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .scrollBounceBehavior(.basedOnSize)
-        .defaultScrollAnchor(.bottom)
-        .mask(
-          LinearGradient(
-            stops: [
-              .init(color: .clear, location: 0),
-              .init(color: .black, location: 0.06),
-              .init(color: .black, location: 1),
-            ],
-            startPoint: .top,
-            endPoint: .bottom
+      // The history sits on top and runs up past the top edge; only the last
+      // two rest in view. The live zone below is a full viewport tall, which
+      // creates the upward overflow so older records can hide above and be
+      // reached by scrolling up. Starting a session scrolls that zone into view.
+      GeometryReader { geo in
+        ScrollViewReader { proxy in
+          ScrollView {
+            cardsArea(liveZoneHeight: geo.size.height)
+              .frame(maxWidth: .infinity)
+              .padding(.horizontal, 24)
+              .padding(.top, 24)
+              .padding(.bottom, 280)
+          }
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .scrollBounceBehavior(.basedOnSize)
+          .mask(
+            LinearGradient(
+              stops: [
+                .init(color: .clear, location: 0),
+                .init(color: .black, location: 0.05),
+                .init(color: .black, location: 1),
+              ],
+              startPoint: .top,
+              endPoint: .bottom
+            )
           )
-        )
+          .onChange(of: session.phase) { _, _ in positionScroll(proxy, animated: true) }
+          .onChange(of: session.savedSessions.count) { _, _ in positionScroll(proxy, animated: false) }
+          .onAppear { positionScroll(proxy, animated: false) }
+        }
+      }
 
-        VStack(spacing: 12) {
+      // Frosted shelf pinned to the bottom: a thin material that fades in from
+      // transparent up top to soft frost below, so cards scrolling into it blur
+      // and dissolve under the control instead of hitting a hard cutoff.
+      VStack(spacing: 12) {
+        if session.viewingSession != nil {
+          closeDeleteRow
+        } else {
+          if session.phase == .showingInsights {
+            saveDiscardRow
+          }
           bigButton
           statusLine
           engineSelector
         }
-        .padding(.horizontal, 24)
-        .padding(.bottom, 24)
       }
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .padding(.horizontal, 24)
+      .padding(.top, 40)
+      .padding(.bottom, 24)
+      .frame(maxWidth: .infinity)
+      .animation(.smooth(duration: 0.3), value: session.phase)
+      .animation(.smooth(duration: 0.3), value: session.viewingSession)
+      .background(
+        Rectangle()
+          .fill(.ultraThinMaterial)
+          .mask(
+            LinearGradient(
+              stops: [
+                .init(color: .clear, location: 0),
+                .init(color: .black.opacity(0.6), location: 0.35),
+                .init(color: .black, location: 0.7),
+              ],
+              startPoint: .top,
+              endPoint: .bottom
+            )
+          )
+          .ignoresSafeArea(edges: .bottom)
+      )
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }
     .toolbar {
       ToolbarItem(placement: .primaryAction) {
@@ -91,29 +127,114 @@ struct ContentView: View {
     .fixedSize()
   }
 
-  /// Shows the live "what's happening" readings accumulated during the
-  /// session, then appends the post-session insight pills once analysis
-  /// finishes — insights add to the tray, they don't replace it.
-  private var cardsArea: some View {
-    GlassEffectContainer {
-      FlowLayout(spacing: 8) {
-        ForEach(session.feed) { entry in
-          switch entry {
-          case .ambient(let pill):
-            GlassPill(symbolName: pill.symbolName, text: pill.label, bump: pill.bumpCount)
-          case .insight(let pill):
-            GlassPill(
-              symbolName: pill.symbolName,
-              text: pill.text,
-              tint: pill.kind.tint,
-              quoted: pill.kind == .quote
-            )
-          }
-        }
+  /// The id of the record that should rest at the top of the viewport when
+  /// idle — the second-newest, so the newest two show and older run up above.
+  private var historyWindowTopID: UUID? {
+    let saved = session.savedSessions // newest first
+    if saved.count >= 2 { return saved[1].id }
+    return saved.last?.id
+  }
+
+  /// Rests the scroll: idle → the newest two records on top (older above the
+  /// fold); during/after a session → the live zone in view.
+  private func positionScroll(_ proxy: ScrollViewProxy, animated: Bool) {
+    guard session.viewingSession == nil else { return }
+    let move = {
+      switch session.phase {
+      case .idle:
+        if let id = historyWindowTopID { proxy.scrollTo(id, anchor: .top) }
+      default:
+        proxy.scrollTo("liveTop", anchor: .top)
+      }
+    }
+    if animated {
+      withAnimation(.smooth(duration: 0.5), move)
+    } else {
+      move()
+    }
+  }
+
+  private func cardsArea(liveZoneHeight: CGFloat) -> some View {
+    Group {
+      if let viewing = session.viewingSession {
+        detailCards(for: viewing)
+      } else {
+        liveCards(liveZoneHeight: liveZoneHeight)
       }
     }
     .frame(minHeight: 44)
     .animation(.smooth(duration: 0.35), value: session.feed.map(\.id))
+    .animation(.smooth(duration: 0.3), value: session.viewingSession)
+  }
+
+  /// History on top (oldest up top, newest just above the tray) then the live
+  /// zone — a full-viewport-tall region so older records overflow above and the
+  /// current session gets a full screen of room below.
+  private func liveCards(liveZoneHeight: CGFloat) -> some View {
+    VStack(spacing: 8) {
+      ForEach(Array(session.savedSessions.reversed())) { item in
+        SavedSessionPill(
+          session: item,
+          onOpen: { session.openSaved(item) },
+          onDelete: { session.deleteSaved(item.id) }
+        )
+        .id(item.id)
+      }
+
+      Color.clear.frame(height: 0).id("liveTop")
+
+      GlassEffectContainer {
+        FlowLayout(spacing: 8) {
+          ForEach(session.feed) { entry in
+            switch entry {
+            case .ambient(let pill):
+              GlassPill(symbolName: pill.symbolName, text: pill.label, bump: pill.bumpCount)
+            case .insight(let pill):
+              insightPillView(kind: pill.kind, text: pill.text)
+            }
+          }
+        }
+      }
+      .frame(minHeight: liveZoneHeight, alignment: .top)
+    }
+    .animation(.smooth(duration: 0.4), value: session.savedSessions.map(\.id))
+  }
+
+  /// A read-only replay of one saved recording: its title header plus every
+  /// pill captured during it.
+  private func detailCards(for saved: SavedSession) -> some View {
+    VStack(spacing: 8) {
+      SavedSessionPill(
+        session: saved,
+        onDelete: { session.deleteSaved(saved.id) },
+        showsChevron: false
+      )
+
+      GlassEffectContainer {
+        FlowLayout(spacing: 8) {
+          ForEach(Array(saved.entries.enumerated()), id: \.offset) { _, entry in
+            switch entry {
+            case .ambient(let label, let symbol):
+              GlassPill(symbolName: symbol, text: label)
+            case .insight(let kind, let text):
+              insightPillView(kind: InsightPill.Kind(rawValue: kind) ?? .observation, text: text)
+            }
+          }
+        }
+      }
+    }
+  }
+
+  /// A single insight pill, reconstructing the kind's icon (incl. the
+  /// text-derived emotion icon) and quote styling from kind + text alone.
+  private func insightPillView(kind: InsightPill.Kind, text: String) -> some View {
+    let pill = InsightPill(kind: kind, text: text)
+    return GlassPill(
+      symbolName: pill.symbolName,
+      text: pill.text,
+      tint: kind.tint,
+      quoted: kind == .quote
+    )
   }
 
   /// The big dot's outer glass tint — the same hue, but noticeably stronger on
@@ -122,6 +243,57 @@ struct ContentView: View {
     let base: Color = isListening ? .red : .accentColor
     let opacity = hoveringDot ? (isListening ? 0.5 : 0.42) : (isListening ? 0.3 : 0.22)
     return base.opacity(opacity)
+  }
+
+  /// Shown after a session finishes: keep it (collapses into a saved history
+  /// pill) or throw it away. Starting a new recording also saves automatically.
+  private var saveDiscardRow: some View {
+    HStack(spacing: 12) {
+      Button(role: .cancel) {
+        session.discard()
+      } label: {
+        Label("Discard", systemImage: "trash")
+          .frame(maxWidth: .infinity)
+      }
+      .buttonStyle(.bordered)
+
+      Button {
+        session.save()
+      } label: {
+        Label("Save", systemImage: "checkmark")
+          .frame(maxWidth: .infinity)
+      }
+      .buttonStyle(.borderedProminent)
+    }
+    .controlSize(.large)
+    .transition(.opacity.combined(with: .move(edge: .bottom)))
+  }
+
+  /// Shown while viewing a saved recording: close the detail, or delete the
+  /// recording. Mirrors the Save/Discard row's placement and style.
+  private var closeDeleteRow: some View {
+    HStack(spacing: 12) {
+      Button(role: .destructive) {
+        if let viewing = session.viewingSession {
+          session.deleteSaved(viewing.id)
+        }
+      } label: {
+        Label("Delete", systemImage: "trash")
+          .frame(maxWidth: .infinity)
+      }
+      .buttonStyle(.bordered)
+      .tint(.red)
+
+      Button {
+        session.closeSaved()
+      } label: {
+        Label("Close", systemImage: "xmark")
+          .frame(maxWidth: .infinity)
+      }
+      .buttonStyle(.borderedProminent)
+    }
+    .controlSize(.large)
+    .transition(.opacity.combined(with: .move(edge: .bottom)))
   }
 
   private var bigButton: some View {

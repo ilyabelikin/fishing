@@ -115,18 +115,21 @@ enum InsightService {
   private static let synthesisSystem = """
   You are given a list of short insight fragments — observations, suggestions, \
   quotes, and emotional reads — gathered across one passive listening session. \
-  Step back \
-  and identify the WIDER patterns: overarching themes, the arc or dynamic of \
-  the engagement, or observations that only emerge from the whole set and \
-  aren't obvious from any single fragment. Each observation goes in "text", \
-  under 10 words, as a short declarative phrase. Produce at most 3. If the \
-  fragments are too sparse or unrelated to support a real pattern, return an \
-  empty list — do not pad or restate individual fragments.
+  Do two things:
+
+  1. "title": name the session in 2-5 words, like a chapter heading — e.g. \
+     "Conversation about roses" or "Planning the NY move". No date, no quotes.
+  2. "patterns": step back and identify the WIDER patterns — overarching \
+     themes, the arc or dynamic of the engagement, or things that only emerge \
+     from the whole set. Each goes in "text", under 10 words, as a short \
+     declarative phrase. At most 3. If the fragments are too sparse to support \
+     a real pattern, return an empty list — do not pad or restate fragments.
   """
 
   private static let synthesisSchema: [String: Any] = [
     "type": "object",
     "properties": [
+      "title": ["type": "string"],
       "patterns": [
         "type": "array",
         "items": [
@@ -139,7 +142,7 @@ enum InsightService {
         ],
       ],
     ],
-    "required": ["patterns"],
+    "required": ["title", "patterns"],
     "additionalProperties": false,
   ]
 
@@ -175,14 +178,14 @@ enum InsightService {
     return try insights(from: data)
   }
 
-  /// The end-of-session synthesis pass: feeds every batch insight back to Claude
-  /// and asks for the wider patterns across the whole engagement. Returns
-  /// `.pattern` pills.
-  static func synthesize(insights: [InsightPill], ambientEvents: [String]) async throws -> [InsightPill] {
+  /// The end-of-session synthesis pass: feeds every batch insight back to the
+  /// engine and asks for the wider patterns across the whole engagement AND a
+  /// short session title (so naming a saved recording needs no extra call).
+  static func synthesize(insights: [InsightPill], ambientEvents: [String]) async throws -> SessionSynthesis {
     let fragments = insights
       .map { "- [\($0.kind.rawValue)] \($0.text)" }
       .joined(separator: "\n")
-    guard !fragments.isEmpty else { return [] }
+    guard !fragments.isEmpty else { return SessionSynthesis(title: nil, patterns: []) }
 
     if EngineStore.selectedEngine() == .onDevice {
       return try await OnDeviceEngine.synthesize(insights: insights, ambientEvents: ambientEvents)
@@ -200,7 +203,7 @@ enum InsightService {
     """
 
     let data = try await complete(system: synthesisSystem, prompt: prompt, schema: synthesisSchema)
-    return try patterns(from: data)
+    return try synthesis(from: data)
   }
 
   /// A lightweight connectivity/credential check for the stored Claude key —
@@ -284,10 +287,14 @@ enum InsightService {
     throw InsightServiceError(message: "No text in Claude response.")
   }
 
-  private static func patterns(from data: Data) throws -> [InsightPill] {
+  private static func synthesis(from data: Data) throws -> SessionSynthesis {
     try decodeTextBlock(from: data) { textData in
       let decoded = try JSONDecoder().decode(PatternsDTO.self, from: textData)
-      return decoded.patterns.map { InsightPill(kind: .pattern, text: $0.text) }
+      let title = decoded.title?.trimmingCharacters(in: .whitespacesAndNewlines)
+      return SessionSynthesis(
+        title: (title?.isEmpty == false) ? title : nil,
+        patterns: decoded.patterns.map { InsightPill(kind: .pattern, text: $0.text) }
+      )
     }
   }
 
@@ -307,11 +314,19 @@ enum InsightService {
   }
 }
 
+/// Result of the end-of-session synthesis: a short session title (for naming a
+/// saved recording) plus the wider-pattern pills.
+struct SessionSynthesis {
+  let title: String?
+  let patterns: [InsightPill]
+}
+
 private struct InsightsDTO: Decodable {
   let insights: [InsightPill]
 }
 
 private struct PatternsDTO: Decodable {
   struct Pattern: Decodable { let text: String }
+  let title: String?
   let patterns: [Pattern]
 }

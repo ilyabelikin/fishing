@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		05E96D5D802E11BC1E8405A3 /* PillModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47B78B406F4AC755AD6C42BA /* PillModels.swift */; };
+		0C17D7156202D14D471D48E5 /* SavedSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26955016A6F128909220EFDB /* SavedSession.swift */; };
 		1E333F68C3CECE66EAA5CF3B /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C1E4D41EA70C2A133C208F /* ContentView.swift */; };
 		201122DC8DAD20D416A2675B /* OnDeviceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B722EB84B15076EDF8104FDD /* OnDeviceEngine.swift */; };
 		3E058D55126CFB5116F50C9C /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 5A6A215ACD7D9FF4815FC4D1 /* AppIcon.icon */; };
@@ -27,6 +28,7 @@
 		0BAAFCEF5E68F3FBD2BB3DB2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		0E853C72FA1C9975D174F6FA /* SpeechCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechCapture.swift; sourceTree = "<group>"; };
 		20F87E15FC41C8D7A1CBFFA0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		26955016A6F128909220EFDB /* SavedSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedSession.swift; sourceTree = "<group>"; };
 		47B78B406F4AC755AD6C42BA /* PillModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillModels.swift; sourceTree = "<group>"; };
 		49D4A2C6F09E769AB390AB38 /* EngineStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineStore.swift; sourceTree = "<group>"; };
 		5A6A215ACD7D9FF4815FC4D1 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
@@ -57,6 +59,7 @@
 				60F575050EA8256C4A8DE03A /* ListeningSession.swift */,
 				B722EB84B15076EDF8104FDD /* OnDeviceEngine.swift */,
 				47B78B406F4AC755AD6C42BA /* PillModels.swift */,
+				26955016A6F128909220EFDB /* SavedSession.swift */,
 				F9A5D440E332E686762D3F4B /* SettingsView.swift */,
 				906E53BA8EAF4A0D2FD317A5 /* SoundEventClassifier.swift */,
 				0E853C72FA1C9975D174F6FA /* SpeechCapture.swift */,
@@ -159,6 +162,7 @@
 				8348B87922D0C100463E1CB2 /* ListeningSession.swift in Sources */,
 				201122DC8DAD20D416A2675B /* OnDeviceEngine.swift in Sources */,
 				05E96D5D802E11BC1E8405A3 /* PillModels.swift in Sources */,
+				0C17D7156202D14D471D48E5 /* SavedSession.swift in Sources */,
 				80F51AA8E0D68CCEC12ED8D2 /* SettingsView.swift in Sources */,
 				A541603F2E6E83105E38AD37 /* SoundEventClassifier.swift in Sources */,
 				CE323018F270FE51DD852B16 /* SpeechCapture.swift in Sources */,
@@ -240,7 +244,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = 8W845432Z8;
 				INFOPLIST_FILE = App/Info.plist;
 				INSTALL_PATH = /Applications;
@@ -327,7 +331,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = 8W845432Z8;
 				INFOPLIST_FILE = App/Info.plist;
 				INSTALL_PATH = /Applications;

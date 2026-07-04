@@ -44,15 +44,16 @@ enum OnDeviceEngine {
     }
   }
 
-  /// The wider-pattern synthesis pass over every batch insight.
-  static func synthesize(insights: [InsightPill], ambientEvents: [String]) async throws -> [InsightPill] {
+  /// The wider-pattern synthesis pass over every batch insight, plus a short
+  /// session title.
+  static func synthesize(insights: [InsightPill], ambientEvents: [String]) async throws -> SessionSynthesis {
     let model = SystemLanguageModel.default
     guard model.isAvailable else {
       throw OnDeviceError(message: "On-device intelligence isn’t available here.")
     }
 
     let fragments = insights.map { "- [\($0.kind.rawValue)] \($0.text)" }.joined(separator: "\n")
-    guard !fragments.isEmpty else { return [] }
+    guard !fragments.isEmpty else { return SessionSynthesis(title: nil, patterns: []) }
 
     let eventSummary = ambientEvents.isEmpty ? "none noted" : ambientEvents.joined(separator: ", ")
     let prompt = """
@@ -65,13 +66,15 @@ enum OnDeviceEngine {
     do {
       let session = LanguageModelSession(model: model, instructions: synthesisInstructions)
       let result = try await session.respond(to: prompt, generating: GeneratedPatterns.self)
-      return result.content.patterns.compactMap { pattern in
+      let patterns = result.content.patterns.compactMap { pattern -> InsightPill? in
         let text = pattern.text.trimmingCharacters(in: .whitespacesAndNewlines)
         return text.isEmpty ? nil : InsightPill(kind: .pattern, text: text)
       }
+      let title = result.content.title.trimmingCharacters(in: .whitespacesAndNewlines)
+      return SessionSynthesis(title: title.isEmpty ? nil : title, patterns: patterns)
     } catch {
       logger.error("On-device synthesize failed: \(error.localizedDescription, privacy: .public)")
-      return []
+      return SessionSynthesis(title: nil, patterns: [])
     }
   }
 
@@ -98,12 +101,14 @@ enum OnDeviceEngine {
   private static let synthesisInstructions = """
   You are given a list of short insight fragments — observations, suggestions, \
   quotes, and emotional reads — gathered across one passive listening session. \
-  Step back and identify the WIDER patterns: overarching themes, the arc or \
-  dynamic of the engagement, or observations that only emerge from the whole \
-  set. Each goes in "text", under 10 words, as a short declarative phrase. \
-  Produce at most 3. If the fragments are too sparse or unrelated to support a \
-  real pattern, return an empty list — do not pad or restate individual \
-  fragments.
+  Do two things:
+  1. title: name the session in 2-5 words, like a chapter heading — e.g. \
+     "Conversation about roses". No date, no quotes.
+  2. patterns: identify the WIDER patterns — overarching themes, the arc or \
+     dynamic of the engagement, or things that only emerge from the whole set. \
+     Each goes in "text", under 10 words, as a short declarative phrase. At \
+     most 3. If the fragments are too sparse to support a real pattern, return \
+     an empty list — do not pad or restate fragments.
   """
 }
 
@@ -135,6 +140,8 @@ struct GeneratedInsight {
 
 @Generable
 struct GeneratedPatterns {
+  @Guide(description: "A 2-5 word title naming the session, like a chapter heading. No date.")
+  var title: String
   @Guide(description: "Wider patterns across the whole session; empty if none stand out.")
   var patterns: [GeneratedPattern]
 }
